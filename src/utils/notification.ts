@@ -54,15 +54,7 @@ export const notification = (iconTitle: string, params: any, store: any) => {
   const state = store.getState();
   const appConfig = state.appConfig;
   if (!appConfig.notification) return;
-  const conversationType = params.conversationType || params.chatType;
-  const { from, ext } = params;
-  const to = params.to || params.conversationId;
-  let conversationId = "";
-  if (conversationType === "singleChat") {
-    conversationId = from;
-  } else {
-    conversationId = to;
-  }
+  const { conversationId, ext } = params;
   const conversationList = rootStore.conversationStore.conversationList;
   const conversation = conversationList.find(
     (item: any) => item.conversationId === conversationId
