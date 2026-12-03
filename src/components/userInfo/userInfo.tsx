@@ -17,7 +17,7 @@ import { observer } from "mobx-react-lite";
 interface UserInfoProps {
   className?: string;
   conversation: {
-    chatType: "singleChat";
+    conversationType: "singleChat";
     conversationId: string;
   };
   // Configure which features to display:
@@ -122,7 +122,7 @@ const UserInfo = (props: UserInfoProps) => {
     rootStore.addressStore.setSilentModeForConversation(
       {
         conversationId: conversation.conversationId,
-        chatType: conversation.chatType,
+        conversationType: conversation.conversationType,
       },
       result
     );

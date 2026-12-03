@@ -62,7 +62,7 @@ const Blocklist = () => {
                 },
               }}
               conversation={{
-                chatType: "singleChat",
+                conversationType: "singleChat",
                 conversationId: selectedUser,
               }}
             />

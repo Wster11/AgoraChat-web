@@ -79,7 +79,7 @@ const ChatContainer = forwardRef((props, ref) => {
     return item.groupid == cvsItem.conversationId;
   });
   const handleEllipsisClick = () => {
-    if (cvsItem.chatType == "groupChat") {
+    if (cvsItem.conversationType == "groupChat") {
       if (thread.showThreadPanel) {
         rootStore.threadStore.setThreadVisible(false);
       }
@@ -179,7 +179,7 @@ const ChatContainer = forwardRef((props, ref) => {
     setConversationDetailVisible(false);
     setCvsItem(rootStore.conversationStore.currentCvs);
 
-    if (rootStore.conversationStore.currentCvs.chatType === "groupChat") {
+    if (rootStore.conversationStore.currentCvs.conversationType === "groupChat") {
       let groupAvatarUrl = rootStore.addressStore.groups.find(
         (item: any) =>
           item.groupid === rootStore.conversationStore.currentCvs.conversationId
@@ -503,10 +503,10 @@ const ChatContainer = forwardRef((props, ref) => {
           {/** Whether to display group settings */}
           {conversationDetailVisible && (
             <div className="chat-container-chat-right" ref={detailsRef}>
-              {cvsItem.chatType == "groupChat" ? (
+              {cvsItem.conversationType == "groupChat" ? (
                 <GroupDetail
                   conversation={{
-                    chatType: "groupChat",
+                    conversationType: "groupChat",
                     conversationId: cvsItem.conversationId,
                   }}
                   onLeaveGroup={() => {
@@ -692,7 +692,7 @@ const ChatContainer = forwardRef((props, ref) => {
             header={<></>}
             onItemClick={(data) => {
               forwardedMessages.to = data.id;
-              forwardedMessages.chatType =
+              forwardedMessages.conversationType =
                 data.type == "contact" ? "singleChat" : "groupChat";
 
               //@ts-ignore
@@ -704,7 +704,7 @@ const ChatContainer = forwardRef((props, ref) => {
                 selectedMessage: [],
               });
               rootStore.conversationStore.setCurrentCvs({
-                chatType: data.type == "contact" ? "singleChat" : "groupChat",
+                conversationType: data.type == "contact" ? "singleChat" : "groupChat",
                 conversationId: data.id,
                 //@ts-ignore
                 lastMessage: forwardedMessages,

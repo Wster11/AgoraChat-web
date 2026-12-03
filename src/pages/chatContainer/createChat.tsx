@@ -106,7 +106,7 @@ const CreateChat = (props: CreateChatProps) => {
                   onClick={() => {
                     setSelectedContact(contact);
                     rootStore.conversationStore.addConversation({
-                      chatType: "singleChat",
+                      conversationType: "singleChat",
                       conversationId: contact.userId,
                       name:
                         contact.remark ||
@@ -118,7 +118,7 @@ const CreateChat = (props: CreateChatProps) => {
                       unreadCount: 0,
                     });
                     rootStore.conversationStore.setCurrentCvs({
-                      chatType: "singleChat",
+                      conversationType: "singleChat",
                       name:
                         contact.remark ||
                         contact.nickname ||
