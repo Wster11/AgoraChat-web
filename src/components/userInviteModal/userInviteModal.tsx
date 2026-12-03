@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { UserSelect, rootStore, useAddressContext } from "agora-chat-uikit";
+import { currentUserId } from "../../service/clientSession";
 // The maximum number of people allowed for group audio and video calls
 const ALLOW_MAX_USER = 16;
 interface UserInviteModalProps {
@@ -32,7 +33,7 @@ const UserInviteModal = (props: UserInviteModalProps) => {
   } = props;
   const [selectedUsers, setSelectedUsers] = useState<UserInfo[]>([]);
   const [users, setUsers] = useState<UserInfo[]>([
-    { userId: rootStore.client.user },
+    { userId: currentUserId() },
   ]);
   const [disabled, setDisabled] = useState(false);
   const { getGroupMembers: getGroupMembers2 } = useAddressContext();

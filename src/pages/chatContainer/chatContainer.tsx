@@ -36,6 +36,7 @@ import {
 import toast from "../../components/toast/toast";
 import { APP_ID } from "../../config";
 import { getRtcToken, getRtcChannelMembers } from "../../service/rtc";
+import { currentUserId } from "../../service/clientSession";
 import { getGroupAvatar } from "../../service/avatar";
 import UserInviteModal from "../../components/userInviteModal/userInviteModal";
 import "./chatContainer.scss";
@@ -128,7 +129,7 @@ const ChatContainer = forwardRef((props, ref) => {
 
     setUserInviteModalVisible(true);
     // getGroupMembers(data.conversation.conversationId)
-    setJoinedRtcRoomUsers([{ userId: rootStore.client.user }]);
+    setJoinedRtcRoomUsers([{ userId: currentUserId() }]);
     return new Promise((resolve, reject) => {
       _resolve.current = resolve;
     });
@@ -372,16 +373,16 @@ const ChatContainer = forwardRef((props, ref) => {
                   }
                   forwardMsg.file && delete forwardMsg.file;
                   forwardMsg.id = Date.now() + "";
-                  forwardMsg.from = rootStore.client.user;
+                  forwardMsg.from = currentUserId();
                   forwardMsg.ext = {
                     ease_chat_uikit_user_info: {
                       nickname:
                         rootStore.addressStore.appUsersInfo[
-                          rootStore.client.user
+                          currentUserId()
                         ].nickname,
                       avatarURL:
                         rootStore.addressStore.appUsersInfo[
-                          rootStore.client.user
+                          currentUserId()
                         ].avatarurl,
                     },
                   };
@@ -578,17 +579,17 @@ const ChatContainer = forwardRef((props, ref) => {
                       // @ts-ignore
                       forwardMsg.id = Date.now() + "";
                       // @ts-ignore
-                      forwardMsg.from = rootStore.client.user;
+                      forwardMsg.from = currentUserId();
                       // @ts-ignore
                       forwardMsg.ext = {
                         ease_chat_uikit_user_info: {
                           nickname:
                             rootStore.addressStore.appUsersInfo[
-                              rootStore.client.user
+                              currentUserId()
                             ].nickname,
                           avatarURL:
                             rootStore.addressStore.appUsersInfo[
-                              rootStore.client.user
+                              currentUserId()
                             ].avatarurl,
                         },
                       };

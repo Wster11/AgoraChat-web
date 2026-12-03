@@ -30,11 +30,6 @@ export const loginSlice = createSlice({
         agoraUid: string;
       }>,
     ) => {
-      const { client } = rootStore;
-      client.open({
-        user: action.payload.userId,
-        agoraToken: action.payload.chatToken,
-      });
       state.userId = action.payload.userId;
       state.chatToken = action.payload.chatToken;
       state.agoraUid = action.payload.agoraUid;
@@ -44,11 +39,6 @@ export const loginSlice = createSlice({
       state,
       action: PayloadAction<{ userId: string; password: string }>,
     ) => {
-      const { client } = rootStore;
-      client.open({
-        user: action.payload.userId,
-        pwd: action.payload.password,
-      });
       state.userId = action.payload.userId;
       state.password = action.payload.password;
     },
@@ -71,7 +61,7 @@ export const loginSlice = createSlice({
     logout: (state) => {
       const { client } = rootStore;
       rootStore.clear();
-      client.close();
+      void client.logout();
       state.loggedIn = false;
       sessionStorage.removeItem("webImAuth");
     },

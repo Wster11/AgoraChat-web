@@ -10,6 +10,7 @@ import {
   Input,
   rootStore,
 } from "agora-chat-uikit";
+import { currentUserId } from "../../../service/clientSession";
 import { observer } from "mobx-react-lite";
 interface Tab {
   title: React.ReactNode;
@@ -57,17 +58,17 @@ const SettingTab = (props: SettingMenuProps) => {
   const [presenceModalOpen, setPresenceModalOpen] = useState(false);
   const [customPresenceExt, setCustomPresenceExt] = useState("");
   const userInfo =
-    rootStore.addressStore.appUsersInfo[rootStore.client.user] || {};
+    rootStore.addressStore.appUsersInfo[currentUserId()] || {};
   useEffect(() => {
     if (
       //@ts-ignore
       !context.presenceMap[
-        rootStore.addressStore.appUsersInfo[rootStore.client.user]
+        rootStore.addressStore.appUsersInfo[currentUserId()]
           ?.presenceExt ?? ""
       ]
     ) {
       setCustomPresenceExt(
-        rootStore.addressStore.appUsersInfo[rootStore.client.user]
+        rootStore.addressStore.appUsersInfo[currentUserId()]
           ?.presenceExt || ""
       );
     }

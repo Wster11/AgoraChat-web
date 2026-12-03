@@ -11,6 +11,7 @@ import {
   RootContext,
 } from "agora-chat-uikit";
 import { uploadImage } from "../../../service/avatar";
+import { currentUserId } from "../../../service/clientSession";
 import { observer } from "mobx-react-lite";
 import classNames from "classnames";
 import ImageCrop from "../../../components/imageCrop/imageCrop";
@@ -21,13 +22,13 @@ const PersonalInfo = () => {
   const [nicknameModalVisible, setNicknameModalVisible] = useState(false);
 
   const [nicknameValue, setNicknameValue] = useState(
-    addressStore.appUsersInfo[rootStore.client.user]?.nickname
+    addressStore.appUsersInfo[currentUserId()]?.nickname
   );
   const editNickname = () => {
     addressStore.setAppUserInfo({
       ...addressStore.appUsersInfo,
-      [rootStore.client.user]: {
-        ...addressStore.appUsersInfo[rootStore.client.user],
+      [currentUserId()]: {
+        ...addressStore.appUsersInfo[currentUserId()],
         nickname: nicknameValue,
       },
     });
@@ -37,8 +38,8 @@ const PersonalInfo = () => {
   const handleNicknameChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.value.length > 20) return;
 
-    rootStore.client
-      .updateUserInfo({
+    rootStore.client.userInfoManager
+      .updateOwnInfo({
         nickname: e.target.value,
       })
       .then(() => {
@@ -71,8 +72,8 @@ const PersonalInfo = () => {
         uploadImage(formData).then((url) => {
           rootStore.addressStore.setAppUserInfo({
             ...addressStore.appUsersInfo,
-            [rootStore.client.user]: {
-              ...addressStore.appUsersInfo[rootStore.client.user],
+            [currentUserId()]: {
+              ...addressStore.appUsersInfo[currentUserId()],
               avatarurl: url,
             },
           });
@@ -86,14 +87,14 @@ const PersonalInfo = () => {
   const { theme, presenceMap } = context;
   const themeMode = theme?.mode;
   const myInfo =
-    rootStore.addressStore.appUsersInfo[rootStore.client.user] || {};
+    rootStore.addressStore.appUsersInfo[currentUserId()] || {};
 
   const presence = myInfo.isOnline
     ? presenceMap?.[myInfo.presenceExt ?? "Online"] || presenceMap?.["Custom"]
     : presenceMap?.["Offline"];
   const handleCopy = () => {
     var textArea = document.createElement("textarea");
-    textArea.value = rootStore.client.user;
+    textArea.value = currentUserId();
     // Add to the DOM element for easier invocation of the select method
     document.body.appendChild(textArea);
     // “Select Text”
@@ -117,21 +118,21 @@ const PersonalInfo = () => {
         <section className="setting-personal-content">
           <div className={`${prefixCls}-header`}>
             <Avatar
-              src={addressStore.appUsersInfo[rootStore.client.user]?.avatarurl}
+              src={addressStore.appUsersInfo[currentUserId()]?.avatarurl}
               size={100}
               shape={theme?.avatarShape}
               presence={{ visible: true, icon: presence }}
             >
-              {addressStore.appUsersInfo[rootStore.client.user]?.nickname ||
-                rootStore.client.user}
+              {addressStore.appUsersInfo[currentUserId()]?.nickname ||
+                currentUserId()}
             </Avatar>
             <div>
               <div className={`${prefixCls}-header-name`}>
-                {addressStore.appUsersInfo[rootStore.client.user]?.nickname}
+                {addressStore.appUsersInfo[currentUserId()]?.nickname}
               </div>
               <div className={`${prefixCls}-header-id`}>
                 <div>{i18next.t("User")} ID:</div>
-                {rootStore.client.user}
+                {currentUserId()}
                 <Icon
                   type="DOC_ON_DOC"
                   style={{ cursor: "copy" }}
@@ -151,7 +152,7 @@ const PersonalInfo = () => {
               >
                 <span>{i18next.t("nickname")}</span>
                 <div>
-                  {addressStore.appUsersInfo[rootStore.client.user]?.nickname}
+                  {addressStore.appUsersInfo[currentUserId()]?.nickname}
                   <Icon type="SLASH_IN_BOX" width={24} height={24}></Icon>
                 </div>
               </div>
@@ -169,13 +170,13 @@ const PersonalInfo = () => {
                 <div>
                   <Avatar
                     src={
-                      addressStore.appUsersInfo[rootStore.client.user]
+                      addressStore.appUsersInfo[currentUserId()]
                         ?.avatarurl
                     }
                     size={40}
                     shape={theme?.avatarShape}
                   >
-                    {addressStore.appUsersInfo[rootStore.client.user]?.nickname}
+                    {addressStore.appUsersInfo[currentUserId()]?.nickname}
                   </Avatar>
                   <Icon
                     type="SLASH_IN_BOX"

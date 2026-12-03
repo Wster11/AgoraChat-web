@@ -311,6 +311,12 @@ module.exports = function (webpackEnv) {
       extensions: paths.moduleFileExtensions
         .map(ext => `.${ext}`)
         .filter(ext => useTypeScript || !ext.includes('ts')),
+      // Prefer CommonJS entry points. The ESM builds are parsed as scripts by
+      // CRA's dependency Babel and fail to compile.
+      mainFields: ['browser', 'main'],
+      // The UIKit package is a symlink into a repo that has its own React.
+      // Resolving the real path loads that second copy and breaks hooks.
+      symlinks: false,
       alias: {
         // Support React Native Web
         // https://www.smashingmagazine.com/2016/08/a-glimpse-into-the-future-with-react-native-for-web/
@@ -554,8 +560,9 @@ module.exports = function (webpackEnv) {
               // Exclude `js` files to keep "css" loader working as it injects
               // its runtime that would otherwise be processed through "file" loader.
               // Also exclude `html` and `json` extensions so they get processed
-              // by webpacks internal loaders.
-              exclude: [/^$/, /\.(js|mjs|jsx|ts|tsx)$/, /\.html$/, /\.json$/],
+              // by webpacks internal loaders. `.cjs` is agora-chat 2.0's require
+              // entry; treating it as an asset makes ChatClient undefined.
+              exclude: [/^$/, /\.(js|mjs|cjs|jsx|ts|tsx)$/, /\.html$/, /\.json$/],
               type: 'asset/resource',
             },
             // ** STOP ** Are you adding a new loader?

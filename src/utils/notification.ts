@@ -1,4 +1,5 @@
 import { rootStore } from "agora-chat-uikit";
+import { currentUserId } from "../service/clientSession";
 const options = {
   requireInteraction: false, // Does it disappear automatically
   body: "new message", // Displayed content
@@ -53,9 +54,11 @@ export const notification = (iconTitle: string, params: any, store: any) => {
   const state = store.getState();
   const appConfig = state.appConfig;
   if (!appConfig.notification) return;
-  const { chatType, from, to, ext } = params;
+  const conversationType = params.conversationType || params.chatType;
+  const { from, ext } = params;
+  const to = params.to || params.conversationId;
   let conversationId = "";
-  if (chatType === "singleChat") {
+  if (conversationType === "singleChat") {
     conversationId = from;
   } else {
     conversationId = to;
@@ -64,20 +67,26 @@ export const notification = (iconTitle: string, params: any, store: any) => {
   const conversation = conversationList.find(
     (item: any) => item.conversationId === conversationId
   );
-  if (conversation?.chatType === "singleChat" && conversation?.silent) {
+  if (
+    conversation?.conversationType === "singleChat" &&
+    conversation?.remindType === "NONE"
+  ) {
     return;
   }
-  if (conversation?.chatType === "groupChat" && conversation?.silent) {
-    if (
-      !(
-        ext.em_at_list.includes(rootStore.client.user) ||
-        ext.em_at_list === "ALL"
-      )
-    ) {
-      return;
-    }
+  const atList = ext?.em_at_list;
+  const mentioned =
+    atList === "ALL" ||
+    (Array.isArray(atList) && atList.includes(currentUserId()));
+  if (
+    conversation?.conversationType === "groupChat" &&
+    conversation?.remindType === "AT" &&
+    !mentioned
+  ) {
+    return;
   }
-  const bodyList = config.body.split("?");
+  const text =
+    typeof params.body === "string" ? params.body : params.body?.content || "";
+  const bodyList = String(text).split("?");
   config.body = bodyList[0];
   if (Notification?.permission === "granted") {
     var notification = new Notification(config.title || "New Message", config);

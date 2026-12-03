@@ -1,6 +1,6 @@
 import axios from "axios";
-import { rootStore } from "agora-chat-uikit";
 import { appServer } from "../config";
+import { currentAccessToken } from "./clientSession";
 // username -> chat user id
 export const getRtcToken = (params: {
   channelName: string | number;
@@ -8,7 +8,7 @@ export const getRtcToken = (params: {
   agoraUid: string;
 }) => {
   axios.defaults.headers.common["Authorization"] =
-    "Bearer " + rootStore.client.context.accessToken;
+    "Bearer " + currentAccessToken();
   let { username, channelName, agoraUid } = params;
   // const url = `${appServer}/token/rtc/channel/${channelName}/agorauid/${agoraUid}?userAccount=${username}`;
 
@@ -24,7 +24,7 @@ export const getRtcChannelMembers = (params: {
   channelName: string;
 }) => {
   axios.defaults.headers.common["Authorization"] =
-    "Bearer " + rootStore.client.context.accessToken;
+    "Bearer " + currentAccessToken();
   let { username, channelName } = params;
 
   // const url = `${appServer}/agora/channel/mapper?channelName=${channelName}&userAccount=${username}`;

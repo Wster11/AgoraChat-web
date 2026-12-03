@@ -1,12 +1,13 @@
 import axios from "axios";
 import { rootStore } from "agora-chat-uikit";
 import { appServer } from "../config";
+import { currentAccessToken, currentUserId } from "./clientSession";
 export const uploadImage = (formData: FormData) => {
   axios.defaults.headers.common["Authorization"] =
-    "Bearer " + rootStore.client.context.accessToken;
+    "Bearer " + currentAccessToken();
   return axios
     .post(
-      `${appServer}/app/chat/user/${rootStore.client.user}/avatar/upload`,
+      `${appServer}/app/chat/user/${currentUserId()}/avatar/upload`,
       formData,
       {
         headers: {
@@ -15,8 +16,8 @@ export const uploadImage = (formData: FormData) => {
       }
     )
     .then((response) => {
-      return rootStore.client
-        .updateOwnUserInfo("avatarurl", response.data.avatarUrl)
+      return rootStore.client.userInfoManager
+        .updateOwnInfoByAttribute("avatarUrl", response.data.avatarUrl)
         .then((res: any) => {
           return response.data.avatarUrl;
         });
@@ -28,7 +29,7 @@ export const uploadImage = (formData: FormData) => {
 
 async function sendRequest(groupId: string) {
   axios.defaults.headers.common["Authorization"] =
-    "Bearer " + rootStore.client.context.accessToken;
+    "Bearer " + currentAccessToken();
   return await axios
     .get(`${appServer}/app/chat/group/${groupId}/avatarurl`)
     .then((response) => {

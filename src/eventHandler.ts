@@ -7,6 +7,13 @@ const listener = (store: any) => {
   const { client } = rootStore;
   const dispatch = store.dispatch;
 
+  const showContactAdded = (data: { from?: string }) => {
+    const from =
+      rootStore.addressStore.appUsersInfo[data.from || ""]?.nickname ??
+      data.from;
+    toast.success(`You have added ${from} as a contact.`);
+  };
+
   client.addEventHandler("sdkEvent", {
     onConnected: () => {
       dispatch(setLoggedIn(true));
@@ -14,35 +21,17 @@ const listener = (store: any) => {
     onDisconnected: () => {
       dispatch(setLoggedIn(false));
     },
-    onTextMessage: (message: any) => {
-      notification("New message", message, store);
-    },
-    onImageMessage: (message: any) => {
-      notification("New message", message, store);
-    },
-    onFileMessage: (message: any) => {
-      notification("New message", message, store);
-    },
-    onAudioMessage: (message: any) => {
-      notification("New message", message, store);
-    },
-    onVideoMessage: (message: any) => {
-      notification("New message", message, store);
-    },
-    onCustomMessage: (message: any) => {
-      notification("New message", message, store);
-    },
+  });
 
-    onContactAgreed: (data: any) => {
-      const from =
-        rootStore.addressStore.appUsersInfo[data.from]?.nickname ?? data.from;
-      toast.success(`You have added ${from} as a contact.`);
+  client.chatManager.addEventHandler("sdkMessage", {
+    onMessage: (message: any) => {
+      notification("New message", message, store);
     },
-    onContactAdded: (data: any) => {
-      const from =
-        rootStore.addressStore.appUsersInfo[data.from]?.nickname ?? data.from;
-      toast.success(`You have added ${from} as a contact.`);
-    },
+  });
+
+  client.contactManager.addEventHandler("sdkContact", {
+    onContactAgreed: showContactAdded,
+    onContactAdded: showContactAdded,
   });
 
   eventHandler.addEventHandler("uikitEvent", {

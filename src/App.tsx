@@ -2,7 +2,8 @@ import { useEffect, FC } from "react";
 import "./index.css";
 import { observer } from "mobx-react-lite";
 import { Toaster } from "react-hot-toast";
-import { rootStore, UIKitProvider, useSDK } from "agora-chat-uikit";
+import { rootStore, UIKitProvider } from "agora-chat-uikit";
+import { setConsoleLogEnabled } from "agora-chat";
 import "agora-chat-uikit/style.css";
 import "./App.css";
 import AppRoutes from "./routes/routes";
@@ -18,10 +19,8 @@ const ChatApp: FC<any> = () => {
   const state = useAppSelector((state) => state.appConfig);
   const loginState = useAppSelector((state) => state.login);
 
-  // close Chat and RTC log
-  const { AgoraRTC, ChatSDK } = useSDK();
-  ChatSDK.logger.disableAll();
-  // AgoraRTC.setLogLevel(4);
+  // close Chat log
+  setConsoleLogEnabled(false);
 
   useEffect(() => {
     listener(store);

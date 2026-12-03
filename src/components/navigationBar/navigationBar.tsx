@@ -21,6 +21,7 @@ import classNames from "classnames";
 import { useAppSelector } from "../../hooks";
 import i18next from "i18next";
 import { PRESENCE_CONFIG } from "../../config";
+import { currentUserId } from "../../service/clientSession";
 interface NavigationBarProps {
   tabs: {
     title: string;
@@ -43,7 +44,7 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
     },
   }));
   const avatarUrl =
-    rootStore.addressStore.appUsersInfo[rootStore.client.user]?.avatarurl;
+    rootStore.addressStore.appUsersInfo[currentUserId()]?.avatarurl;
 
   const context = useContext(RootContext);
   const { theme, presenceMap } = context;
@@ -51,7 +52,7 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
   const state = useAppSelector((state) => state.appConfig);
 
   const myInfo =
-    rootStore.addressStore.appUsersInfo[rootStore.client.user] || {};
+    rootStore.addressStore.appUsersInfo[currentUserId()] || {};
   if (myInfo.isOnline === undefined) {
     myInfo.isOnline = true;
   }
@@ -63,7 +64,7 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
   const [currentPresence, setCurrentPresence] = useState("");
   const [customPresenceExt, setCustomPresenceExt] = useState("");
   const userInfo =
-    rootStore.addressStore.appUsersInfo[rootStore.client.user] || {};
+    rootStore.addressStore.appUsersInfo[currentUserId()] || {};
   useEffect(() => {
     setCustomPresenceExt(() => {
       return PRESENCE_CONFIG.includes(userInfo.presenceExt || "")
@@ -128,8 +129,8 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
               src={avatarUrl}
               presence={{ visible: true, icon: presence }}
             >
-              {rootStore.addressStore.appUsersInfo[rootStore.client.user]
-                ?.nickname || rootStore.client.user}
+              {rootStore.addressStore.appUsersInfo[currentUserId()]
+                ?.nickname || currentUserId()}
             </Avatar>
           </Tooltip>
         </div>

@@ -12,6 +12,7 @@ import { useAppSelector, useAppDispatch } from "../../hooks";
 import { useNavigate } from "react-router-dom";
 import i18n from "../../i18n";
 import { loginWithToken } from "../../store/loginSlice";
+import { connectChat } from "../../service/clientSession";
 
 const ChatApp: FC<any> = () => {
   const dispatch = useAppDispatch();
@@ -26,20 +27,20 @@ const ChatApp: FC<any> = () => {
       agoraUid: "",
     };
     // Automatically log in when refreshing the webpage
-    if (webImAuth && !client.token) {
+    if (webImAuth && client && !client.getCurrentUserId()) {
       webImAuthObj = JSON.parse(webImAuth);
-      if (webImAuthObj.password) {
-        client.open({
-          user: webImAuthObj.userId,
-          pwd: webImAuthObj.password,
-        });
-      } else {
+      if (webImAuthObj.chatToken) {
         dispatch(
           loginWithToken({
             userId: webImAuthObj.userId,
             chatToken: webImAuthObj.chatToken,
             agoraUid: webImAuthObj.agoraUid,
-          })
+          }),
+        );
+        connectChat(webImAuthObj.userId, webImAuthObj.chatToken).catch(
+          (error: unknown) => {
+            console.error("login failed", error);
+          },
         );
       }
     }

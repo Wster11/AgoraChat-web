@@ -7,6 +7,7 @@ import toast from "../../components/toast/toast";
 import { useNavigate } from "react-router-dom";
 import { getToken } from "../../service/login";
 import { loginWithToken, setSDKConfig } from "../../store/loginSlice";
+import { connectChat } from "../../service/clientSession";
 import { useAppSelector, useAppDispatch } from "../../hooks";
 import { DEMO_VERSION, SDK_VERSION, UIKIT_VERSION, appId } from "../../config";
 import notice from "../../assets/candle_in_circle_fill.png";
@@ -73,13 +74,19 @@ const Login = () => {
     getToken(values.userId.toLowerCase(), values.password)
       .then((res) => {
         const { chatUserName, accessToken, agoraUid } = res.data;
+        const userId = chatUserName.toLowerCase();
         dispatch(
           loginWithToken({
-            userId: chatUserName.toLowerCase(),
+            userId,
             chatToken: accessToken,
             agoraUid: agoraUid,
-          })
+          }),
         );
+        connectChat(userId, accessToken).catch((error: unknown) => {
+          console.error("login failed", error);
+          toast.error(i18next.t("Login failed, please try again"));
+          setIsLogging(false);
+        });
       })
       .catch(function (error) {
         console.log("get token failed", error);
