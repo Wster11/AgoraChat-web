@@ -66,7 +66,6 @@ const ChatApp: FC<any> = () => {
             translate: state.translation,
             edit: true,
             delete: true,
-            report: true,
             pin: true,
           },
           messageInput: {

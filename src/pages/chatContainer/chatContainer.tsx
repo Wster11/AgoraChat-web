@@ -431,10 +431,6 @@ const ChatContainer = forwardRef((props, ref) => {
                       onClick: () => {},
                     },
                     {
-                      content: "REPORT",
-                      onClick: () => {},
-                    },
-                    {
                       content: "DELETE",
                       onClick: () => {},
                     },

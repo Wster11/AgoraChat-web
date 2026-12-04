@@ -66,14 +66,6 @@ const listener = (store: any) => {
         toast.error(i18next.t("Recall message failed"));
       },
     },
-    reportMessage: {
-      success: () => {
-        toast.success(i18next.t("Reported successfully"));
-      },
-      error: (error) => {
-        toast.error(i18next.t("Report failed"));
-      },
-    },
     sendMessage: {
       error: (error) => {
         if (error.type === 507) {
