@@ -1,3 +1,4 @@
+import type { ChatManager, TranslationLanguage } from "agora-chat";
 import i18next from "../../../i18n";
 import { Switch, Tooltip, Icon, RootContext } from "agora-chat-uikit";
 import React, { useState, useEffect, useContext } from "react";
@@ -231,19 +232,20 @@ const General = () => {
     if (state.translationSupportedLanguages.length > 0) {
       return;
     }
-    client.getSupportedLanguages().then((res: any) => {
-      const languages: { code: string; nativeName: string; name: string }[] =
-        res.data;
+    (client.chatManager as ChatManager)
+      .getSupportedTranslationLanguages()
+      .then((languages: ReadonlyArray<TranslationLanguage>) => {
+      const list = languages.map((lang) => ({ ...lang }));
       dispatch(
         updateAppConfig({
           ...generalConfig,
-          translationSupportedLanguages: languages,
+          translationSupportedLanguages: list,
         })
       );
 
       setGeneralConfig({
         ...generalConfig,
-        translationSupportedLanguages: languages,
+        translationSupportedLanguages: list,
       });
     });
   }, []);

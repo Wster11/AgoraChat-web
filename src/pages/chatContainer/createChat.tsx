@@ -105,26 +105,22 @@ const CreateChat = (props: CreateChatProps) => {
                   key={contact.userId}
                   onClick={() => {
                     setSelectedContact(contact);
+                    const conversationName =
+                      contact.remark ||
+                      contact.nickname ||
+                      rootStore.addressStore.appUsersInfo[contact.userId]
+                        ?.nickname ||
+                      contact.userId;
                     rootStore.conversationStore.addConversation({
                       conversationType: "singleChat",
                       conversationId: contact.userId,
-                      name:
-                        contact.remark ||
-                        contact.nickname ||
-                        rootStore.addressStore.appUsersInfo[contact.userId]
-                          ?.nickname ||
-                        contact.userId,
+                      conversationName,
                       lastMessage: {} as never,
                       unreadCount: 0,
                     });
                     rootStore.conversationStore.setCurrentCvs({
                       conversationType: "singleChat",
-                      name:
-                        contact.remark ||
-                        contact.nickname ||
-                        rootStore.addressStore.appUsersInfo[contact.userId]
-                          ?.nickname ||
-                        contact.userId,
+                      conversationName,
                       conversationId: contact.userId,
                       unreadCount: 0,
                     });

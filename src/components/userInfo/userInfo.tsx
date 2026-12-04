@@ -66,7 +66,9 @@ const UserInfo = (props: UserInfoProps) => {
     return item.conversationId === conversation.conversationId;
   });
 
-  const silent = currentCvs[0]?.silent;
+  const silent =
+    currentCvs[0]?.remindType === "NONE" ||
+    (currentCvs[0] as { silent?: boolean } | undefined)?.silent;
 
   const isInBlocklist = addressStore.blockList.some((item) => {
     return item === conversation.conversationId;

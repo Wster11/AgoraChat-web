@@ -1,3 +1,4 @@
+import type { ChatManager, ContactManager } from "agora-chat";
 import { rootStore, eventHandler } from "agora-chat-uikit";
 import { setLoggedIn } from "./store/loginSlice";
 import { notification } from "./utils/notification";
@@ -23,13 +24,13 @@ const listener = (store: any) => {
     },
   });
 
-  client.chatManager.addEventHandler("sdkMessage", {
+  (client.chatManager as ChatManager).addEventHandler("sdkMessage", {
     onMessage: (message: any) => {
       notification("New message", message, store);
     },
   });
 
-  client.contactManager.addEventHandler("sdkContact", {
+  (client.contactManager as ContactManager).addEventHandler("sdkContact", {
     onContactAgreed: showContactAdded,
     onContactAdded: showContactAdded,
   });

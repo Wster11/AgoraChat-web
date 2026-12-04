@@ -16,7 +16,9 @@ export const uploadImage = (formData: FormData) => {
       }
     )
     .then((response) => {
-      return rootStore.client.userInfoManager
+      return (
+        rootStore.client.userInfoManager as import("agora-chat").UserInfoManager
+      )
         .updateOwnInfoByAttribute("avatarUrl", response.data.avatarUrl)
         .then((res: any) => {
           return response.data.avatarUrl;

@@ -38,7 +38,9 @@ const PersonalInfo = () => {
   const handleNicknameChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.value.length > 20) return;
 
-    rootStore.client.userInfoManager
+    (
+      rootStore.client.userInfoManager as import("agora-chat").UserInfoManager
+    )
       .updateOwnInfo({
         nickname: e.target.value,
       })
