@@ -2606,7 +2606,7 @@ agent-base@6:
 "agora-chat@file:../../websdk2/agora-chat-2.0.0.tgz":
   version "2.0.0"
   resolved "file:../../websdk2/agora-chat-2.0.0.tgz"
-  integrity sha512-Ah7x4pkw2qbZo/zOIbPIZot5Y5kNtl0rZncaI/Q0PYXJAw1a45HLz1sKAn8lSsmly/Nwdye1c/dMc6UV1Oh1dA==
+  integrity sha512-+jIDOoo5CR8Kxh6BSa2G9B1uzKKU5aE/Y3LE7fex3hey57HNNNUah8M18Lx0WYlU+irYMhYuJ0eivqwM17bNsA==
   dependencies:
     zod "^3.22.4"
 
