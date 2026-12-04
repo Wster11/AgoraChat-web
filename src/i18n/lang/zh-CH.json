@@ -90,6 +90,7 @@
         "Verification code error": "验证码错误",
         "The verification code cannot be empty": "验证码不能为空",
         "Please use SMS verification code to log in": "请使用短信验证码登录",
+        "loading": "加载中…",
         "Login failed, please try again": "登录失败，请重试",
         "Recall message successfully": "撤回消息成功",
         "Report successfully": "举报成功",

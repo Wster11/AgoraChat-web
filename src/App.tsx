@@ -1,4 +1,4 @@
-import { useEffect, FC } from "react";
+import { useEffect, FC, useMemo } from "react";
 import "./index.css";
 import { observer } from "mobx-react-lite";
 import { Toaster } from "react-hot-toast";
@@ -36,13 +36,18 @@ const ChatApp: FC<any> = () => {
     }
   }, []);
 
+  const uikitInitConfig = useMemo(
+    () => ({
+      appId: loginState.appId,
+      useUserInfo: true,
+      translationTargetLanguage: state.translationTargetLanguage,
+    }),
+    [loginState.appId, state.translationTargetLanguage],
+  );
+
   return (
     <UIKitProvider
-      initConfig={{
-        appId: loginState.appId,
-        useUserInfo: true,
-        translationTargetLanguage: state.translationTargetLanguage,
-      }}
+      initConfig={uikitInitConfig}
       features={{
         conversationList: {
           search: true,

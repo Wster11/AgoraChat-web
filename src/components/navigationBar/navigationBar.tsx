@@ -5,6 +5,8 @@ import React, {
   forwardRef,
   useImperativeHandle,
   useContext,
+  useMemo,
+  useCallback,
 } from "react";
 import "./navigationBar.scss";
 import {
@@ -51,20 +53,16 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
   const themeMode = theme?.mode;
   const state = useAppSelector((state) => state.appConfig);
 
-  const myInfo =
+  const userInfo =
     rootStore.addressStore.appUsersInfo[currentUserId()] || {};
-  if (myInfo.isOnline === undefined) {
-    myInfo.isOnline = true;
-  }
-  const presence = myInfo.isOnline
-    ? presenceMap?.[myInfo.presenceExt || "Online"] || presenceMap?.["Custom"]
+  const isOnline = userInfo.isOnline ?? true;
+  const presence = isOnline
+    ? presenceMap?.[userInfo.presenceExt || "Online"] || presenceMap?.["Custom"]
     : presenceMap?.["Offline"];
 
   const [presenceModalOpen, setPresenceModalOpen] = useState(false);
   const [currentPresence, setCurrentPresence] = useState("");
   const [customPresenceExt, setCustomPresenceExt] = useState("");
-  const userInfo =
-    rootStore.addressStore.appUsersInfo[currentUserId()] || {};
   useEffect(() => {
     setCustomPresenceExt(() => {
       return PRESENCE_CONFIG.includes(userInfo.presenceExt || "")
@@ -72,14 +70,54 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
         : userInfo.presenceExt ?? "";
     });
     setCurrentPresence(() => {
-      return userInfo.isOnline
+      return isOnline
         ? (userInfo.presenceExt &&
           PRESENCE_CONFIG.includes(userInfo.presenceExt || "")
             ? userInfo.presenceExt
             : "Custom") ?? "Online"
         : "Offline";
     });
-  }, [userInfo.isOnline, userInfo.presenceExt]);
+  }, [isOnline, userInfo.presenceExt]);
+
+  const handlePresenceMenuClick = useCallback(
+    (menuItem: string) => {
+      setCurrentPresence(menuItem);
+      if (menuItem === "Custom") {
+        setPresenceModalOpen(true);
+        return;
+      }
+      rootStore.addressStore.publishPresence(menuItem);
+    },
+    [],
+  );
+
+  const presenceMenu = useMemo(
+    () => (
+      <ul className="cui-header-more">
+        {PRESENCE_CONFIG.map((menuItem) => (
+          <li
+            key={menuItem}
+            className={themeMode == "dark" ? "cui-li-dark" : ""}
+            style={{
+              width: "212px",
+              display: "flex",
+              justifyContent: "space-between",
+              boxSizing: "border-box",
+            }}
+            data-name={menuItem}
+            onClick={() => handlePresenceMenuClick(menuItem)}
+          >
+            {i18next.t((menuItem || "") as string)}
+            {menuItem === currentPresence && (
+              <Icon type="CHECK" width={14} height={14}></Icon>
+            )}
+          </li>
+        ))}
+      </ul>
+    ),
+    [themeMode, currentPresence, handlePresenceMenuClick],
+  );
+
   return (
     <div
       className={classNames("navigation-container", {
@@ -90,35 +128,7 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
       <div className="tab-header">
         <div className="tab-header-avatar">
           <Tooltip
-            title={
-              <ul className="cui-header-more">
-                {PRESENCE_CONFIG.map((menuItem) => (
-                  <li
-                    className={themeMode == "dark" ? "cui-li-dark" : ""}
-                    style={{
-                      width: "212px",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      boxSizing: "border-box",
-                    }}
-                    data-name={menuItem}
-                    onClick={() => {
-                      setCurrentPresence(menuItem);
-                      if (menuItem === "Custom") {
-                        setPresenceModalOpen(true);
-                        return;
-                      }
-                      rootStore.addressStore.publishPresence(menuItem);
-                    }}
-                  >
-                    {i18next.t((menuItem || "") as string)}
-                    {menuItem === currentPresence && (
-                      <Icon type="CHECK" width={14} height={14}></Icon>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            }
+            title={presenceMenu}
             trigger="click"
             placement="rightTop"
           >
@@ -168,6 +178,7 @@ const NavigationBar = forwardRef(({ tabs }: NavigationBarProps, ref) => {
           }
           return (
             <div
+              key={tab.title}
               className={`tab-content ${
                 !tab.unmountOnExit && index !== activeTab ? "tab-hide" : ""
               }`}

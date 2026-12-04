@@ -89,6 +89,7 @@
         "Verification code error": "Verification code error",
         "The verification code cannot be empty": "The verification code cannot be empty",
         "Please use SMS verification code to log in": "Please use SMS verification code to log in",
+        "loading": "loading",
         "Login failed, please try again": "Login failed, please try again",
         "Recall message successfully": "Recall message successfully",
         "Recall message failed": "Recall message failed",

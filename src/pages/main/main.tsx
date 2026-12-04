@@ -1,9 +1,10 @@
-import { useEffect, FC, useRef } from "react";
+import { useContext, useEffect, FC, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import toast from "react-hot-toast";
-import { useClient, Icon, eventHandler } from "agora-chat-uikit";
+import { Icon, RootContext } from "agora-chat-uikit";
 import "agora-chat-uikit/style.css";
 import "./main.scss";
+import agoraChatLogo from "../../assets/agoraChatLogo.png";
 import NavigationBar from "../../components/navigationBar/navigationBar";
 import ChatContainer from "../chatContainer/chatContainer";
 import Contacts from "../contacts/contacts";
@@ -11,51 +12,79 @@ import Settings from "../settings/settings";
 import { useAppSelector, useAppDispatch } from "../../hooks";
 import { useNavigate } from "react-router-dom";
 import i18n from "../../i18n";
-import { loginWithToken } from "../../store/loginSlice";
-import { connectChat } from "../../service/clientSession";
+import { loginWithToken, setLoggedIn } from "../../store/loginSlice";
 
 const ChatApp: FC<any> = () => {
   const dispatch = useAppDispatch();
-  const client = useClient();
-  useEffect(() => {
-    const webImAuth = sessionStorage.getItem("webImAuth");
-
-    let webImAuthObj = {
-      userId: "",
-      password: "",
-      chatToken: "",
-      agoraUid: "",
-    };
-    // Automatically log in when refreshing the webpage
-    if (webImAuth && client && !client.getCurrentUserId()) {
-      webImAuthObj = JSON.parse(webImAuth);
-      if (webImAuthObj.chatToken) {
-        dispatch(
-          loginWithToken({
-            userId: webImAuthObj.userId,
-            chatToken: webImAuthObj.chatToken,
-            agoraUid: webImAuthObj.agoraUid,
-          }),
-        );
-        connectChat(webImAuthObj.userId, webImAuthObj.chatToken).catch(
-          (error: unknown) => {
-            console.error("login failed", error);
-          },
-        );
-      }
-    }
-  }, [client]);
-
-  const state = useAppSelector((state) => state.login);
+  const { client } = useContext(RootContext);
+  const loggedIn = useAppSelector((state) => state.login.loggedIn);
+  const dark = useAppSelector((state) => state.appConfig.dark);
   const navigate = useNavigate();
+  const [isRestoringSession, setIsRestoringSession] = useState(
+    () => !loggedIn && !!sessionStorage.getItem("webImAuth"),
+  );
+  const restoreAttempt = useRef<{ client: typeof client; promise: Promise<void> }>();
+
   useEffect(() => {
-    if (!state.loggedIn) {
-      navigate("/login");
+    if (!isRestoringSession) return;
+
+    const restoreSession = async () => {
+      const session = JSON.parse(sessionStorage.getItem("webImAuth") ?? "null");
+      if (!session?.userId || !session.chatToken) {
+        throw new Error("Saved chat session has no user ID or token");
+      }
+      const { userId, chatToken, agoraUid } = session;
+      dispatch(loginWithToken({ userId, chatToken, agoraUid }));
+      await client.login({ userId, token: chatToken });
+    };
+
+    if (restoreAttempt.current?.client !== client) {
+      restoreAttempt.current = { client, promise: restoreSession() };
     }
-  }, [state.loggedIn]);
+    let active = true;
+    restoreAttempt.current.promise
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error("login failed", error);
+        sessionStorage.removeItem("webImAuth");
+        dispatch(setLoggedIn(false));
+        toast.error(i18n.t("Login failed, please try again"));
+      })
+      .finally(() => {
+        if (active) setIsRestoringSession(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [client, dispatch, isRestoringSession]);
+
+  useEffect(() => {
+    if (!isRestoringSession && !loggedIn && !sessionStorage.getItem("webImAuth")) {
+      navigate("/login", { replace: true });
+    }
+  }, [isRestoringSession, loggedIn, navigate]);
 
   const navRef = useRef<any>(null);
   const chatContainerRef = useRef<any>(null);
+
+  if (isRestoringSession) {
+    return (
+      <main
+        className={`main-session-loading${dark ? " main-session-loading-dark" : ""}`}
+      >
+        <div className="main-session-loading-content">
+          <img src={agoraChatLogo} width={72} height={72} alt="" />
+          <h1>Agora Chat</h1>
+          <div className="main-session-loading-status" role="status">
+            <span>{i18n.t("loading")}</span>
+            <span className="main-session-loading-track" aria-hidden="true" />
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <div className="main-container">
       <NavigationBar
